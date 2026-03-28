@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 
 import { AgentDetailClient } from "./AgentDetailClient";
 import { fetchAgent, isApiErrorStatus } from "../../../lib/api";
-import { frontendConfig } from "../../../lib/contracts";
 
 export default async function AgentDetailPage({
   params
@@ -36,10 +35,10 @@ export default async function AgentDetailPage({
           <p className="eyebrow">Agent Unavailable</p>
           <h1 className="heroTitle detailTitle">The detail service did not respond.</h1>
           <p className="heroBody">
-            The frontend could not load agent #{parsedTokenId} from {frontendConfig.backendUrl}. If the backend was just
-            started, wait a moment and refresh.
+            The app could not load agent #{parsedTokenId} from the server routes. If the deployment was just updated,
+            wait a moment and refresh.
           </p>
-          <p className="small">Expected endpoint: {frontendConfig.backendUrl}/agents/{parsedTokenId}</p>
+          <p className="small">Expected endpoint: /api/agents/{parsedTokenId}</p>
         </section>
       </main>
     );

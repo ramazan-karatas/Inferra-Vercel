@@ -2,6 +2,13 @@ import "dotenv/config";
 
 import { z } from "zod";
 
+function parseCsv(value: string): string[] {
+  return value
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
 const envSchema = z.object({
   DEMO_MODE: z
     .string()
@@ -26,7 +33,7 @@ const env = envSchema.parse(process.env);
 export const config = {
   demoMode: env.DEMO_MODE,
   port: env.PORT,
-  corsOrigin: env.CORS_ORIGIN,
+  corsOrigins: parseCsv(env.CORS_ORIGIN),
   rpcUrl: env.RPC_URL,
   chainId: env.CHAIN_ID,
   agentNftAddress: env.AGENT_NFT_ADDRESS,

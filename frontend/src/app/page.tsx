@@ -18,7 +18,6 @@ export default async function HomePage() {
               <a className="button buttonAccent buttonWide" href="#marketplace">
                 View Listings
               </a>
-              <span className="button buttonGhost buttonWide">{frontendConfig.appName}</span>
             </div>
             {frontendConfig.demoMode ? (
               <p className="small">Preview mode is active. The interface is running without deployed contracts or a model key.</p>

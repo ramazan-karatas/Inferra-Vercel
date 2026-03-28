@@ -120,6 +120,5 @@ export const frontendConfig = {
       process.env.NEXT_PUBLIC_AGENT_MARKETPLACE_ADDRESS as `0x${string}` | undefined,
       "0x0000000000000000000000000000000000000000"
     ) as `0x${string}`) ??
-    "0x0000000000000000000000000000000000000000",
-  backendUrl: readEnv(process.env.NEXT_PUBLIC_BACKEND_URL, "http://localhost:3001")
+    "0x0000000000000000000000000000000000000000"
 } as const;

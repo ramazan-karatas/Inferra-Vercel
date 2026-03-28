@@ -26,6 +26,18 @@ export type ExecuteResponse = {
 
 const RETRYABLE_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
 
+function getApiUrl(path: string) {
+  if (typeof window !== "undefined") {
+    return path;
+  }
+
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+
+  return new URL(path, siteUrl).toString();
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -149,7 +161,7 @@ async function fetchJson<T>(url: string, init?: RequestInit, retries = 2): Promi
 
 export async function fetchAgents(): Promise<AgentCard[]> {
   try {
-    const data = await fetchJson<AgentListResponse>(`${frontendConfig.backendUrl}/agents`, { cache: "no-store" });
+    const data = await fetchJson<AgentListResponse>(getApiUrl("/api/agents"), { cache: "no-store" });
     return data.agents;
   } catch (error) {
     if (frontendConfig.demoMode) {
@@ -163,7 +175,7 @@ export async function fetchAgents(): Promise<AgentCard[]> {
 
 export async function fetchAgent(tokenId: number): Promise<AgentCard> {
   try {
-    const data = await fetchJson<AgentDetailResponse>(`${frontendConfig.backendUrl}/agents/${tokenId}`, {
+    const data = await fetchJson<AgentDetailResponse>(getApiUrl(`/api/agents/${tokenId}`), {
       cache: "no-store"
     });
     return data.agent;
@@ -181,7 +193,7 @@ export async function fetchAgent(tokenId: number): Promise<AgentCard> {
 }
 
 export async function executeAgent(request: ExecuteRequest): Promise<ExecuteResponse> {
-  const response = await fetch(`${frontendConfig.backendUrl}/execute`, {
+  const response = await fetch("/api/execute", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request)

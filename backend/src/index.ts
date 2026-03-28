@@ -8,7 +8,37 @@ import { executeRouter } from "./routes/execute.js";
 
 const app = express();
 
-app.use(cors({ origin: config.corsOrigin }));
+function isAllowedOrigin(requestOrigin: string | undefined): boolean {
+  if (!requestOrigin) {
+    return true;
+  }
+
+  return config.corsOrigins.some((allowedOrigin) => {
+    if (allowedOrigin === "*") {
+      return true;
+    }
+
+    if (!allowedOrigin.includes("*")) {
+      return allowedOrigin === requestOrigin;
+    }
+
+    const escaped = allowedOrigin.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+    return new RegExp(`^${escaped}$`).test(requestOrigin);
+  });
+}
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (isAllowedOrigin(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error(`Blocked by CORS: ${origin ?? "unknown origin"}`));
+    }
+  })
+);
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (_req, res) => {

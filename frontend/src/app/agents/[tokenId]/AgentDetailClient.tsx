@@ -1,11 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { AgentStats } from "../../../components/AgentStats";
-import { PromptExecutor } from "../../../components/PromptExecutor";
 import type { AgentCard } from "../../../types";
+
+const PromptExecutor = dynamic(
+  () => import("../../../components/PromptExecutor").then((module) => module.PromptExecutor),
+  {
+    ssr: false,
+    loading: () => (
+      <section className="panel">
+        <h2 className="panelTitle">Loading Controls</h2>
+        <p className="small">Preparing wallet and execution controls...</p>
+      </section>
+    )
+  }
+);
 
 function shortenAddress(address: string) {
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
